@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050b18">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Explorer">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>The Explorer's Mission</title>
+<style>
+:root{--bg:#050b18;--panel:#0b1a33;--panel2:#10264a;--yel:#ffcc00;--cy:#27e1ff;--grn:#3dff9a;--red:#ff4d5e;--tx:#e8f3ff;--mut:#7f9cc4}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font-family:"Segoe UI",system-ui,sans-serif}
+body{display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 0,#0e2347,#050b18 70%)}
+#term{width:min(1320px,100vw);height:min(820px,100dvh);background:var(--panel);border:4px solid var(--yel);border-radius:18px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 0 40px #ffcc0033,inset 0 0 60px #000a;position:relative}
+#top{display:flex;align-items:center;gap:12px;padding:8px 14px;background:#07122a;border-bottom:2px solid #1c3a6b;flex:none}
+.logo{font-weight:900;color:var(--yel);letter-spacing:.08em;font-size:15px;display:flex;align-items:center;gap:8px}
+.logo i{width:18px;height:18px;border:3px solid var(--yel);display:inline-block}
+.sp{flex:1}
+.pill{background:#0d2349;border:1px solid #28508f;border-radius:99px;padding:4px 12px;font-size:13px;color:var(--cy);white-space:nowrap}
+button{font:inherit;cursor:pointer;color:var(--tx)}
+.btn{background:#12305f;border:2px solid #2d5fae;border-radius:10px;padding:8px 14px;font-weight:700;transition:.15s}
+.btn:hover{background:#1a427f;transform:translateY(-1px)}
+.btn.y{background:var(--yel);color:#201800;border-color:#ffe36b}
+.btn.y:hover{background:#ffd93a}
+.btn.sm{padding:4px 10px;font-size:13px}
+#screen{flex:1;position:relative;overflow:auto;min-height:0}
+.scr{position:absolute;inset:0;padding:16px;display:none;overflow:auto}
+.scr.on{display:block}
+h1,h2,h3{margin:0}
+/* title */
+#sTitle{display:none;text-align:center}
+#sTitle.on{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+.radar{width:190px;height:190px;border-radius:50%;border:3px solid var(--cy);position:relative;background:repeating-radial-gradient(circle,#27e1ff22 0 2px,transparent 2px 30px),#06162c;overflow:hidden;box-shadow:0 0 30px #27e1ff55}
+.radar::after{content:"";position:absolute;inset:0;background:conic-gradient(from 0deg,#27e1ff88,transparent 25%);animation:spin 3s linear infinite}
+.radar b{position:absolute;width:8px;height:8px;border-radius:50%;background:var(--grn);box-shadow:0 0 8px var(--grn);animation:blink 1.5s infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes blink{50%{opacity:.2}}
+.big{font-size:40px;font-weight:900;color:var(--yel);letter-spacing:.05em;text-shadow:0 0 18px #ffcc0066}
+.sub{color:var(--mut);max-width:560px;line-height:1.5}
+/* map */
+.mapgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.zone{background:linear-gradient(160deg,var(--c1),var(--c2));border:2px solid #ffffff33;border-radius:14px;padding:12px;position:relative;min-height:170px;display:flex;flex-direction:column;gap:6px}
+.zone.lock{filter:grayscale(1) brightness(.45)}
+.zone .ic{font-size:34px}
+.zone h3{font-size:15px}
+.zone small{opacity:.85;font-size:12px}
+.mdots{display:flex;gap:6px;margin-top:auto}
+.mdot{flex:1;padding:6px 0;border-radius:8px;border:2px solid #ffffff55;background:#0006;font-weight:800;font-size:12px;text-align:center}
+.mdot.done{background:var(--grn);color:#012;border-color:#fff}
+.mdot.open{border-color:var(--yel);color:var(--yel);animation:blink 1.4s infinite}
+.mdot.open:hover{background:var(--yel);color:#000}
+.mdot.off{opacity:.35}
+.zone .badge{position:absolute;top:8px;right:10px;font-size:22px}
+.hint2{color:var(--mut);font-size:13px;margin:8px 0 12px}
+/* mission */
+#sMis{padding:0}
+.mgrid{display:grid;grid-template-columns:70% 30%;height:100%;gap:0}
+.stage{background:#02060f;position:relative;overflow:hidden;display:flex;flex-direction:column;border-right:2px solid #1c3a6b;min-height:0}
+.cvw{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+#cv{display:block;border-radius:6px;touch-action:none;box-shadow:0 0 30px #000}
+.chip.burst{animation:burst .7s}
+.chip b{display:inline-block;background:#0007;border-radius:50%;width:18px;height:18px;line-height:18px;text-align:center;font-size:11px;margin-right:4px}
+.chip{border-radius:99px}
+#gate{position:absolute;inset:0;background:radial-gradient(circle,#400a12cc,#05020acc);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:5;border-radius:6px}
+#gate .gt{font-size:38px;font-weight:900;color:#ff4d5e;letter-spacing:.1em;animation:blink 1s infinite}
+#gate .gs{color:#ffd0d5;font-size:16px;font-weight:700}
+#gate .cd{font-size:130px;font-weight:900;color:#fff;text-shadow:0 0 30px #ff4d5e}
+.nxt{background:#07122a;border:1px solid #28508f;border-radius:10px;padding:6px 10px;font-size:12px;color:var(--mut)}
+.nxt b{color:var(--yel)}
+.nbar{height:6px;background:#12305f;border-radius:4px;margin:3px 0 5px;overflow:hidden}
+.nbar b{display:block;height:100%;background:linear-gradient(90deg,var(--cy),var(--grn))}
+.ctl{position:sticky;bottom:0;background:var(--panel);padding:6px 0 2px;z-index:2}
+.bpart{display:flex;align-items:center;gap:10px;background:#0d2349;border:2px solid #28508f;border-radius:10px;padding:6px 12px;margin:4px 0}
+.bpart.lock{opacity:.45}
+@keyframes burst{30%{transform:scale(1.5);box-shadow:0 0 30px #fff}}
+.toast{position:absolute;top:60px;left:50%;transform:translateX(-50%);background:var(--yel);color:#201800;font-weight:800;padding:10px 20px;border-radius:99px;z-index:10;box-shadow:0 0 30px #ffcc00aa;animation:tin .4s}
+@keyframes tin{from{top:20px;opacity:0}}
+.gear{display:flex;align-items:center;gap:10px;background:#0d2349;border:2px solid #28508f;border-radius:10px;padding:8px 12px;margin:4px 0}
+.gear.lock{opacity:.45}
+.av{width:64px;height:64px;border-radius:50%;border:3px solid #2d5fae;cursor:pointer}
+.av.sel{border-color:var(--yel);box-shadow:0 0 14px var(--yel)}
+.stage .scene{font-size:92px;display:flex;gap:18px;align-items:center;filter:drop-shadow(0 8px 12px #0008);animation:float 3s ease-in-out infinite}
+.stage.ok .scene{animation:pop .8s}
+.stage.bad .scene{animation:shake .4s}
+.stage::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,#ffffff0a 0 2px,transparent 2px 6px);pointer-events:none}
+@keyframes float{50%{transform:translateY(-12px)}}
+@keyframes pop{30%{transform:scale(1.35) rotate(-6deg)}60%{transform:scale(.95)}}
+@keyframes shake{25%{transform:translateX(-14px)}75%{transform:translateX(14px)}}
+.npc{flex:none;background:#000b;border-top:2px solid var(--cy);padding:8px 14px;font-size:15px;line-height:1.4;min-height:62px}
+.npc b{color:var(--cy);display:block;font-size:12px;letter-spacing:.1em;margin-bottom:2px}
+.holo{position:absolute;top:10px;left:12px;font-size:12px;color:#fff;background:#0008;padding:4px 10px;border-radius:99px;border:1px solid #fff5}
+.side{padding:12px;display:flex;flex-direction:column;gap:10px;overflow:auto}
+.hud{background:#07122a;border:2px solid var(--yel);border-radius:12px;padding:8px 10px}
+.hud .t{font-size:11px;color:var(--yel);letter-spacing:.12em;font-weight:800;margin-bottom:6px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:5px 12px;border-radius:8px;background:#1a2c52;border:2px solid #3b5ea0;font-weight:800;font-size:16px;transition:.3s}
+.chip.hit{background:var(--grn);color:#012;border-color:#fff;box-shadow:0 0 14px var(--grn)}
+.chip.miss{border-color:var(--red);color:var(--red)}
+.tmpl{font-size:20px;font-weight:700;line-height:1.7}
+.tmpl u{display:inline-block;min-width:70px;border-bottom:3px dashed var(--yel);color:var(--yel);text-decoration:none;text-align:center}
+.tr{min-height:62px;background:#04101f;border:2px solid #1c3a6b;border-radius:10px;padding:8px 12px;font-size:18px}
+.tr.live{border-color:var(--cy);box-shadow:0 0 12px #27e1ff55}
+.tr i{color:var(--mut)}
+.fb{min-height:48px;border-radius:10px;padding:8px 12px;font-size:14px;line-height:1.45;background:#0a1d3a}
+.fb.ok{background:#0c3a28;border:2px solid var(--grn)}
+.fb.no{background:#3a1218;border:2px solid var(--red)}
+.ctl{display:flex;align-items:center;gap:10px;margin-top:auto;flex-wrap:wrap}
+.mic{width:70px;height:70px;border-radius:50%;border:4px solid var(--yel);background:radial-gradient(#ff4d5e,#a3162a);font-size:34px;box-shadow:0 0 0 0 #ff4d5e88;flex:none}
+.mic.rec{animation:pulse 1s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 22px #ff4d5e00}}
+.wave{flex:1;min-width:90px;height:50px;display:flex;align-items:center;gap:3px}
+.wave i{flex:1;background:var(--cy);border-radius:3px;height:4px;transition:height .08s}
+.txtbox{display:none;gap:6px;width:100%}
+.txtbox.on{display:flex}
+.txtbox input{flex:1;background:#04101f;border:2px solid #2d5fae;border-radius:8px;color:var(--tx);font-size:16px;padding:8px}
+.timer{height:14px;background:#2a0a10;border:2px solid var(--red);border-radius:8px;overflow:hidden;display:none}
+.timer.on{display:block}
+.timer b{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--red),#ff9a3d)}
+.mtop{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tag{font-size:11px;font-weight:800;letter-spacing:.1em;padding:3px 8px;border-radius:6px;background:var(--yel);color:#201800}
+.tag.boss{background:var(--red);color:#fff;animation:blink 1s infinite}
+/* trophy */
+.badges{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:12px 0}
+.bd{background:#0d2349;border:2px solid #28508f;border-radius:14px;padding:14px;text-align:center}
+.bd .e{font-size:48px}
+.bd.no{filter:grayscale(1) brightness(.4)}
+.bd small{display:block;color:var(--mut);margin-top:4px}
+.stat{display:flex;gap:12px;flex-wrap:wrap}
+.stat div{background:#0d2349;border:1px solid #28508f;border-radius:12px;padding:10px 16px}
+.stat b{font-size:26px;color:var(--yel);display:block}
+/* modal */
+#modal{position:absolute;inset:0;background:#000c;display:none;align-items:center;justify-content:center;z-index:9;padding:16px}
+#modal.on{display:flex}
+.card{background:var(--panel2);border:3px solid var(--yel);border-radius:14px;padding:18px;max-width:520px;width:100%;display:flex;flex-direction:column;gap:10px;max-height:100%;overflow:auto}
+.card label{font-size:13px;color:var(--mut);display:flex;flex-direction:column;gap:4px}
+.card input,.card select{background:#04101f;border:2px solid #2d5fae;border-radius:8px;color:var(--tx);padding:8px;font-size:15px}
+.mut{color:var(--mut);font-size:12px;line-height:1.4}
+.conf{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:8}
+.conf i{position:absolute;top:-20px;font-size:26px;animation:fall 2.2s linear forwards}
+@keyframes fall{to{transform:translateY(800px) rotate(540deg);opacity:.2}}
+@media(max-width:820px){.mapgrid{grid-template-columns:repeat(2,1fr)}.mgrid{grid-template-columns:1fr;grid-template-rows:auto}.stage{grid-row:auto;min-height:250px}.badges{grid-template-columns:repeat(2,1fr)}}
+
+/* ===== responsive: phone / tablet ===== */
+body{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+input{-webkit-user-select:text;user-select:text}
+#avPv{max-width:100%;height:auto}
+#rotHint{display:none}#rotHint.off{display:none!important}
+@media(pointer:coarse){.btn,.mdot{min-height:42px}.btn.sm{min-height:38px}.chip.ex{padding:8px 12px}}
+@media(max-width:900px){
+ #term{width:100vw;height:100dvh;border-width:0;border-radius:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+ .mgrid{display:flex;flex-direction:column;height:auto;min-height:100%}
+ .stage{flex:none;border-right:0;border-bottom:2px solid #1c3a6b}
+ .cvw{flex:none;width:100%;aspect-ratio:8/5}
+ .side{overflow:visible}
+ #sMis{padding:0}
+ .mapgrid{grid-template-columns:repeat(2,1fr)}
+ .badges{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:600px){
+ #top{gap:6px;padding:6px 8px}.logo span,.lb{display:none}
+ .pill{font-size:12px;padding:3px 8px}
+ .scr{padding:10px}
+ .mapgrid{gap:8px}.zone{min-height:150px;padding:10px}.zone h3{font-size:14px}
+ .big{font-size:24px}.sub{font-size:14px}.radar{width:130px;height:130px}
+ .tmpl{font-size:17px}.chip{font-size:14px;padding:4px 9px}
+ .npc{font-size:13px;min-height:50px;padding:6px 10px}
+ .stat div{padding:8px 10px}.stat b{font-size:20px}.card{padding:12px}
+}
+@media(max-width:600px) and (orientation:portrait){
+ #term[data-scr=sMis] #rotHint{display:block;position:absolute;left:8px;right:8px;top:50px;z-index:6;background:var(--yel);color:#201800;font-weight:800;font-size:12px;text-align:center;border-radius:99px;padding:5px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #top{padding:3px 8px}.logo{display:none}
+ .mgrid{display:grid;grid-template-columns:62% 38%;height:100%;min-height:0}
+ .stage{border-right:2px solid #1c3a6b;border-bottom:0}
+ .cvw{flex:1;aspect-ratio:auto;width:auto}
+ .side{overflow:auto;padding:6px;gap:6px}
+ .nxt{display:none}
+ .npc{min-height:34px;font-size:12px;padding:3px 8px}
+ .tr{min-height:40px;font-size:15px;padding:4px 8px}.fb{font-size:12px;min-height:30px;padding:4px 8px}
+ .hud{padding:4px 6px}.mic{width:56px;height:56px;font-size:24px}.ctl{position:sticky;bottom:0}
+ .mapgrid{grid-template-columns:repeat(4,1fr)}
+}
+</style>
+</head>
+<body>
+<div id="term">
+  <div id="top">
+    <div class="logo"><i></i><span>EXPLORER FIELD TERMINAL</span></div>
+    <div class="sp"></div>
+    <span class="pill" id="stPill" style="display:none">🔥</span><span class="pill" id="xpPill">XP 0</span>
+    <button class="btn sm" id="bMap">🗺<span class="lb"> Map</span></button>
+    <button class="btn sm" id="bTrophy">🏆<span class="lb"> Badges</span></button>
+    <button class="btn sm" id="bAv">👤<span class="lb"> Avatar</span></button>
+    <button class="btn sm" id="bFull" title="Fullscreen">⛶</button>
+    <button class="btn sm" id="bSet">⚙</button>
+  </div>
+  <div id="screen">
+    <div class="scr on" id="sTitle">
+      <div class="radar"><b style="left:60%;top:30%"></b><b style="left:30%;top:62%;animation-delay:.6s"></b><b style="left:72%;top:70%;animation-delay:1s"></b></div>
+      <div class="big">THE EXPLORER'S MISSION</div>
+      <div class="sub">Dùng <b>giọng nói tiếng Anh</b> để điều khiển, giải đố và ra lệnh. 8 vùng đất · 24 nhiệm vụ · National Geographic Level 5/6.<br>Hãy cho phép trình duyệt dùng micro (khuyên dùng Chrome / Edge).</div>
+      <button class="btn y" id="bStart" style="font-size:20px;padding:12px 34px">▶ START MISSION</button>
+      <div class="mut" id="sttInfo"></div>
+    </div>
+    <div class="scr" id="sAvatar"></div>
+    <div class="scr" id="sMap"></div>
+    <div class="scr" id="sMis"></div>
+    <div class="scr" id="sTrophy"></div>
+  </div>
+  <div id="rotHint">📱↻ Xoay ngang màn hình để chơi dễ hơn (chạm để ẩn)</div>
+  <div id="modal"></div>
+</div>
+
+<script src="scoring.js"></script>
+<script src="engine.js"></script>
+<script>
+"use strict";
+/* ================= DATA ================= */
+const UNITS=[
+{id:1,name:"Wonders of the Sea",zone:"Vùng Biển Sâu",ic:"🌊",c1:"#0a5a8a",c2:"#052a52",badge:"🐬",bname:"Ocean Guardian",npc:"Captain Marina",voice:1.1,
+ vocab:"disappear, dolphin, layer, octopus, resource, sea turtle, shark, squid, whale, biodegradable, garbage, oil spill, plastic, pollution",
+ gram:"have to / must / can't / don't · will / won't",
+ gvi:"Dùng must / can't / don't để nói luật, và will / won't để dự đoán.",
+ ms:[
+ {brief:"Alert! An oil tanker is leaking near the reef. Warn the crew right now!",tmpl:"We ___ stop the ___ ___!",hud:["must","oil spill"],keys:[["must","have to","need to"],["oil spill","oil"]],model:"We must stop the oil spill!",emo:["🛢️🌊","✅🐠"]},
+ {brief:"A sea turtle is tangled in plastic bags. Make a rule to protect the turtles!",hud:["can't","plastic","ocean"],keys:[["cant","cannot","can not","must not","mustnt","dont","do not","shouldnt"],["plastic"],["ocean","sea"]],model:"People can't throw plastic garbage into the ocean.",emo:["🐢🛍️","🐢💚"]},
+ {brief:"Crisis! The pollution is spreading fast. Predict what will happen if nobody acts!",time:45,hud:["if … don't","pollution","will disappear"],keys:[["if"],["dont","do not","doesnt","not"],["pollution"],["will"],["disappear","disappears"]],model:"If we don't clean the pollution, dolphins and whales will disappear.",emo:["☣️🐬🐋","🌟🐬🐋"]}]},
+{id:2,name:"Good Idea!",zone:"Xưởng Chế Tạo",ic:"⚙️",c1:"#7a4a10",c2:"#33200a",badge:"💡",bname:"Master Inventor",npc:"Robot BOLT",voice:.6,
+ vocab:"fail, idea, imagination, invent, invention, problem, solution, succeed, try, useful, wheel, lift, move, put, turn, use",
+ gram:"Imperatives · used to",gvi:"Câu mệnh lệnh bắt đầu bằng động từ (Lift..., Turn...). 'used to' nói về thói quen/sự việc trong quá khứ.",
+ ms:[
+ {brief:"The time machine has no wheel! Tell clumsy Robot BOLT what to do.",tmpl:"___ the ___ and ___ it on the machine!",hud:["lift","wheel","put"],keys:[["lift"],["wheel"],["put"]],model:"Lift the wheel and put it on the machine!",emo:["🤖🛞","⏱️✅"]},
+ {brief:"The machine is ready, but BOLT is confused. Order him to start the system!",hud:["turn","key","use"],keys:[["turn"],["key"],["use"],["useful","invention"]],model:"Turn the key and use this useful invention!",emo:["🔑🤖","⚡⏱️"]},
+ {brief:"Crisis! The machine needs a history lesson to unlock. Explain old technology to BOLT!",time:45,hud:["used to","fail","imagination","solution"],keys:[["used to","use to"],["fail","failed"],["imagination"],["solution"]],model:"People used to fail many times, but imagination helped them find a solution.",emo:["💥🔧","🌟💡"]}]},
+{id:3,name:"That's Really Interesting!",zone:"CLB Nhà Sưu Tầm",ic:"🦖",c1:"#6a3a8a",c2:"#2a1245",badge:"🦕",bname:"Super Collector",npc:"Ranger Kim",voice:1,
+ vocab:"alone, avatar, collect, compete, controller, enjoy, score, screen, take photos, together, bug, comic book, dinosaur, fossil, stuffed animal",
+ gram:"Relative clauses with who · direct/indirect objects",gvi:"'who' nối thông tin về người: the boy who collects fossils.",
+ ms:[
+ {brief:"Lost treasures at camp! Point out the owner of the fossils.",tmpl:"Look at the boy ___ is ___ dinosaur fossils.",hud:["who","collecting","fossils"],keys:[["who"],["collect","collecting","collects"],["fossil","fossils","dinosaur"]],model:"Look at the boy who is collecting dinosaur fossils.",emo:["🦴🧒","🦖✅"]},
+ {brief:"A game controller is lost. Give it back to the right person!",hud:["give","controller","who","enjoys"],keys:[["give"],["controller"],["who"],["enjoy","enjoys","enjoying"]],model:"Give the controller to the girl who enjoys playing video games.",emo:["🎮❓","🎮👧"]},
+ {brief:"Crisis! The tournament starts soon. Find a teammate for the team contest!",time:45,hud:["compete","together","who","photos","bugs"],keys:[["compete"],["together"],["who"],["take photos","takes photos","taking photos","photos","photo"],["bug","bugs"]],model:"I want to compete together with the person who takes photos of bugs.",emo:["🏆⏳","🏆📸🐞"]}]},
+{id:4,name:"The Science of Fun",zone:"Công Viên Vật Lý",ic:"🛹",c1:"#1b7a4a",c2:"#093320",badge:"🚀",bname:"Physics Hero",npc:"Coach Newton",voice:.85,
+ vocab:"backward, balance, fall over, force, forward, happen, pull, push, skater, spin, away from, direction, gravity, lean, toward",
+ gram:"The more..., the more... · which",gvi:"'which' dùng để định nghĩa vật/khái niệm. The more..., the faster... = càng... càng...",
+ ms:[
+ {brief:"The jet skateboard is locked! Explain gravity to unlock it.",tmpl:"Gravity is a ___ ___ pulls everything ___ the ground.",hud:["force","which","pulls","toward"],keys:[["gravity"],["force"],["which"],["pull","pulls"],["toward","towards"]],model:"Gravity is a force which pulls everything toward the ground.",emo:["🍎⬇️","🛹✅"]},
+ {brief:"The canyon slope is steep! Control the skater's speed.",hud:["the more","push","forward","skater"],keys:[["the more"],["push"],["forward"],["skater"]],model:"The more you push forward, the faster the skater moves!",emo:["🛹⛰️","🛹💨"]},
+ {brief:"Crisis! A sharp curve is coming. Tell the skater how to keep balance!",time:40,hud:["the more","lean","away from","fall over"],keys:[["the more"],["lean"],["away from"],["fall over","falls over","fall down"]],model:"The more you lean away from the center, the easier you fall over!",emo:["🛹🌀⚠️","🛹🏁"]}]},
+{id:5,name:"Extreme Weather",zone:"Trạm Cứu Hộ Bão",ic:"🌪️",c1:"#5a5a78",c2:"#1c1c33",badge:"⛈️",bname:"Storm Chief",npc:"Commander Gale",voice:.9,
+ vocab:"blizzard, drought, evacuate, flood, hurricane, lightning, sandstorm, speed, storm, thunder, tornado, emergency, flashlight, plan, shelter, supplies",
+ gram:"be going to · Zero conditional",gvi:"If + hiện tại, hiện tại → sự thật/quy tắc luôn đúng. be going to → kế hoạch.",
+ ms:[
+ {brief:"A tornado is near town! Announce the safety rule on the loudspeaker.",tmpl:"If a ___ happens, people go to the ___.",hud:["if","tornado","shelter"],keys:[["if"],["tornado"],["shelter"]],model:"If a tornado happens, people go to the shelter.",emo:["🌪️🏠","🏚️✅"]},
+ {brief:"The storm is coming tonight. Tell the team your preparation plan.",hud:["going to","flashlight","emergency","supplies"],keys:[["going to","gonna"],["flashlight"],["emergency"],["supplies","supply"]],model:"We are going to bring a flashlight and emergency supplies.",emo:["🔦📦","⛑️✅"]},
+ {brief:"Crisis! The hurricane is getting faster. Order the evacuation now!",time:40,hud:["if","hurricane","going to","evacuate"],keys:[["if"],["hurricane"],["going to","gonna"],["evacuate"]],model:"If the hurricane speed increases, we are going to evacuate the town immediately.",emo:["🌀🏘️","🚌✅"]}]},
+{id:6,name:"Copycat Animals",zone:"Khu Rừng Ngụy Trang",ic:"🦎",c1:"#2a7a2a",c2:"#0b2e0b",badge:"🦋",bname:"Jungle Scout",npc:"Scanner AI LEAF",voice:1.3,
+ vocab:"camouflage, copy, hunt, insect, poisonous, predator, prey, species, spot, stripe, attack, defend, escape, hide",
+ gram:"as... as · Tag questions",gvi:"as + tính từ + as = bằng nhau. Câu hỏi đuôi: ..., isn't it? / ..., shouldn't we?",
+ ms:[
+ {brief:"Scanner online! Something is hiding on the leaves. Report what you see.",tmpl:"This ___ uses ___ and is ___ green ___ a leaf!",hud:["insect","camouflage","as … as"],keys:[["insect"],["camouflage"],["as * as"]],model:"This insect uses camouflage and is as green as a leaf!",emo:["🍃🔍","🐛🍃"]},
+ {brief:"A snake with red stripes! Ask the AI assistant to confirm if it is dangerous.",hud:["snake","stripes","poisonous","isn't it?"],keys:[["snake"],["stripe","stripes"],["poisonous"],["isnt it","is not it","isn t it"]],model:"That snake with red stripes is poisonous, isn't it?",emo:["🐍🔴","⚠️✅"]},
+ {brief:"Crisis! A predator is close. Analyse its hunting tactic and find the escape route!",time:35,hud:["predator","as … as","hide / escape","shouldn't we?"],keys:[["predator"],["as * as"],["hide","escape"],["shouldnt we","should not we","shouldn t we"]],model:"The predator hunts as quietly as a shadow, so we must hide to escape, shouldn't we?",emo:["🐆👀","🌿🏃"]}]},
+{id:7,name:"Music in Our World",zone:"Lễ Hội Âm Nhạc",ic:"🎸",c1:"#8a2a5a",c2:"#35102a",badge:"🎷",bname:"Rock Reporter",npc:"Manager Remy",voice:1.05,
+ vocab:"band, beat, concert, drum, flute, guitar, lead singer, piano, practice, saxophone, violin, classical, hip-hop, jazz, pop, rock",
+ gram:"Present perfect with ever / never · Comparative adverbs",gvi:"Have you ever + V3? I have never + V3. Trạng từ so sánh: faster, more powerfully.",
+ ms:[
+ {brief:"Backstage at the festival! Interview the artist about experience.",tmpl:"Have you ___ played the ___ in a rock ___?",hud:["have you ever","saxophone","concert"],keys:[["have you ever"],["saxophone"],["concert"]],model:"Have you ever played the saxophone in a rock concert?",emo:["🎤🎷","🎷🎶"]},
+ {brief:"Share your own music experience with the reporter.",hud:["never","classical","violin","hip-hop"],keys:[["have never","never"],["classical"],["violin"],["hip hop","hiphop"]],model:"I have never practiced classical violin, but I love hip-hop beats.",emo:["🎻❓","🎧🎶"]},
+ {brief:"Crisis! The judges need your score comment NOW to announce the winner!",time:35,hud:["more powerfully","faster","than","lead singer"],keys:[["more powerfully"],["faster"],["than"],["lead singer","singer"]],model:"The lead singer sang more powerfully and the drummer played faster than the other band.",emo:["🏆⏳","🏆🎸"]}]},
+{id:8,name:"Life Out There",zone:"Trạm Vũ Trụ Tương Lai",ic:"🪐",c1:"#2a2a8a",c2:"#0a0a2e",badge:"👽",bname:"Space Pioneer",npc:"Mission Control Nova",voice:1.2,
+ vocab:"comet, extraterrestrial, galaxy, journey, orbit, planet, search, solar system, space, the universe, astronaut, communicate, rocket, spacecraft, space station",
+ gram:"may / might · Indefinite pronouns",gvi:"may / might = có thể. someone, anyone, nothing, everywhere = đại từ bất định.",
+ ms:[
+ {brief:"Radar signal from an unknown planet! Analyse the data.",tmpl:"There ___ be ___ living on that ___.",hud:["might","someone","planet"],keys:[["might","may"],["someone","somebody"],["planet"]],model:"There might be someone living on that planet.",emo:["📡🪐","👽✅"]},
+ {brief:"Plan the journey. Tell mission control your hypothesis.",hud:["may","comet","galaxy","nothing"],keys:[["may","might"],["comet"],["galaxy"],["nothing"]],model:"Our spacecraft may find a comet in this galaxy, even if nothing is on the radar now.",emo:["🚀☄️","🌌✅"]},
+ {brief:"Crisis! Final report to the space station before the signal fades!",time:30,hud:["might","communicate","extraterrestrial","everywhere"],keys:[["might","may"],["communicate"],["extraterrestrial"],["everywhere"]],model:"Astronauts might communicate with extraterrestrial life everywhere in the universe one day!",emo:["📻⏳","🛰️👽"]}]}
+];
+const MN=["Guided Action","Tactical Dialogue","Crisis Boss"];
+const BASE_XP=[100,150,250];
+const PRAISE=["Excellent!","Great job, Explorer!","Perfect report!","Mission accomplished!","Wow, that was awesome!"];
+const FUNNY=["Oops! My brain did a backflip! 🌀","Hmm… the machine says: Huh? 🤔","Glitch! You're close — try again! ✨","Whoa, that came out funny! 😄"];
+const BOSSES=["OIL SPILL MONSTER","BROKEN TIME MACHINE","TOURNAMENT CHAOS","CANYON OF DOOM","SUPER HURRICANE","SHADOW PREDATOR","SILENT STAGE","LOST SIGNAL"];
+const BOLT=[{n:"Cool Shades"},{n:"Antenna Ball"},{n:"Top Hat"},{n:"Gold Paint"},{n:"Jet Boots"},{n:"Propeller Beanie"},{n:"Bow Tie"},{n:"Hero Cape"},{n:"Mini Wings"},{n:"Rainbow Paint"},{n:"Royal Crown"},{n:"Heart Light"}];
+const PRETTY={cant:"can't",dont:"don't","isnt it":"isn't it","shouldnt we":"shouldn't we","hip hop":"hip-hop","as * as":"as … as"};
+UNITS[6].ms[2].keys=[["lead singer","singer"],["more powerfully"],["faster"],["than"]]; /* same order as the model sentence */
+UNITS[1].ms[0].keys.push(["machine"]);UNITS[1].ms[0].strict=true; /* the wheel must end up ON THE MACHINE */
+UNITS.forEach(U=>{U.ms.forEach(m=>{m.hud=m.keys.map(g=>PRETTY[g[0]]||g[0])});U.ms[2].time+=10}); /* power-ups = every word that counts; boss timers a bit longer */
+UNITS[1].ms[0].first=UNITS[1].ms[0].art=UNITS[1].ms[1].first=UNITS[1].ms[1].art=true;
+UNITS[1].ms[0].tip="Giving an order? Start with the action word: Lift… and put… 🤖";
+UNITS[1].ms[1].tip="Orders start with the action word again: Turn the key… and use… 🔑";
+
+/* ================= STATE ================= */
+const $=s=>document.querySelector(s);
+const SAVE="explorerMission.v1";
+let S=load();
+function load(){try{const o=JSON.parse(localStorage.getItem(SAVE));if(o&&o.done)return o}catch(e){}
+  return{done:{},xp:0,spoken:0,mode:"offline",provider:"gemini",key:"",sound:true,voiceTTS:true}}
+function save(){try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}}
+const mkey=(u,m)=>"u"+u+"m"+m;
+const isDone=(u,m)=>!!S.done[mkey(u,m)];
+const zoneDone=u=>[0,1,2].filter(m=>isDone(u,m)).length;
+const zoneOpen=u=>u===1||zoneDone(u-1)>=2;
+const misOpen=(u,m)=>zoneOpen(u)&&(m===0||isDone(u,m-1));
+const refreshXP=()=>$("#xpPill").textContent="⭐ XP "+S.xp;
+
+/* ================= AUDIO (SFX via WebAudio, TTS via speechSynthesis) ================= */
+let AC=null;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==="suspended")AC.resume();return AC}
+function tone(f,t,d,type="sine",v=.15,fe){const a=ac();if(!a||!S.sound)return;const o=a.createOscillator(),g=a.createGain();o.type=type;const t0=a.currentTime+t;o.frequency.setValueAtTime(f,t0);if(fe)o.frequency.exponentialRampToValueAtTime(fe,t0+d);g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v,t0+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(g).connect(a.destination);o.start(t0);o.stop(t0+d+.05)}
+const SFX={
+ click:()=>tone(660,0,.08,"square",.06),
+ radar:()=>{tone(300,0,.9,"sine",.12,1400);tone(1400,.9,.25,"sine",.1,900)},
+ unlock:()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.09,.25,"triangle",.14)),
+ success:()=>[784,988,1319].forEach((f,i)=>tone(f,i*.1,.3,"sine",.16)),
+ fail:()=>{tone(330,0,.18,"sawtooth",.1);tone(220,.16,.3,"sawtooth",.1)},
+ warn:()=>[0,.25,.5].forEach(t=>tone(880,t,.15,"square",.09)),
+ tick:()=>tone(1000,0,.05,"square",.05),
+ badge:()=>[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,i*.12,.3,"triangle",.16)),
+ mic:()=>tone(900,0,.1,"sine",.1,1300)
+};
+function noise(d,v,f0,f1){const a=ac();if(!a||!S.sound)return;const b=a.createBuffer(1,Math.floor(a.sampleRate*d),a.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*(1-i/x.length);const s=a.createBufferSource();s.buffer=b;const fl=a.createBiquadFilter();fl.type="lowpass";fl.frequency.setValueAtTime(f0,a.currentTime);fl.frequency.exponentialRampToValueAtTime(f1,a.currentTime+d);const g=a.createGain();g.gain.value=v;s.connect(fl).connect(g).connect(a.destination);s.start()}
+let chOsc=null,chGain=null;
+Object.assign(SFX,{
+ key:()=>tone(1700+Math.random()*500,0,.025,"square",.03),
+ zap:()=>tone(1500,0,.18,"sawtooth",.06,300),
+ hit:()=>{tone(220,0,.16,"triangle",.14,70);noise(.12,.18,4000,300)},
+ pop:()=>tone(500,0,.1,"sine",.12,900),
+ thunder:()=>noise(1.8,.55,900,60),
+ clunk:()=>{tone(170,0,.14,"square",.14,60);noise(.1,.2,3000,500)},
+ whoosh:()=>noise(.8,.22,300,3500),
+ beat:()=>tone(90,0,.16,"sine",.3,40),
+ fanfare:()=>{[[523,659,784],[587,740,880],[659,830,988],[784,988,1175,1568]].forEach((c,i)=>c.forEach(f=>tone(f,i*.16,i===3?.9:.3,"triangle",.09)))},
+ chargeStart:()=>{const a=ac();if(!a||!S.sound||chOsc)return;chOsc=a.createOscillator();chGain=a.createGain();const fl=a.createBiquadFilter();fl.type="lowpass";fl.frequency.value=1800;chOsc.type="sawtooth";chOsc.frequency.value=180;chGain.gain.value=.025;chOsc.connect(fl).connect(chGain).connect(a.destination);chOsc.start()},
+ chargeSet:l=>{if(chOsc){const a=ac();chOsc.frequency.setTargetAtTime(180+l*820,a.currentTime,.05);chGain.gain.setTargetAtTime(.02+l*.03,a.currentTime,.05)}},
+ chargeStop:()=>{if(chOsc){try{chOsc.stop()}catch(e){}chOsc=null}}
+});
+function say(text,pitch=1,rate=.92,cb){
+  if(!S.voiceTTS||!("speechSynthesis" in window)){cb&&setTimeout(cb,300);return}
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=rate;u.pitch=pitch;
+  const v=speechSynthesis.getVoices().filter(v=>/^en[-_]US/i.test(v.lang));
+  const pick=v.find(x=>/natural|aria|jenny|google us|samantha/i.test(x.name))||v[0];if(pick)u.voice=pick;
+  u.onend=()=>cb&&cb();u.onerror=()=>cb&&cb();speechSynthesis.speak(u)}
+if("speechSynthesis" in window)speechSynthesis.onvoiceschanged=()=>{};
+
+/* ================= OFFLINE SCORER ================= */
+/* ================= LLM EVALUATION ================= */
+async function scoreLLM(said,m,ctx){
+  const prompt=`You are a friendly English speaking coach for a 10-11 year old Vietnamese child playing an adventure game.
+Mission situation: ${m.brief}
+Required keywords/structures (each group = acceptable alternatives): ${JSON.stringify(m.keys)}
+Example good answer: "${m.model}"
+Child said (speech recognition, may contain small pronunciation errors): "${said}"
+Be lenient: accept synonyms and different sentence structures if the meaning solves the situation and uses the target grammar. Ignore capitalization/punctuation and tiny recognition mistakes.
+Reply ONLY JSON: {"score":0-100,"missing":["keyword still missing"],"feedback_en":"one short encouraging sentence","feedback_vi":"một câu gợi ý ngắn gọn thân thiện bằng tiếng Việt","npc_reply":"1 short in-character reply from ${ctx.npc} in English"}`;
+  let txt;
+  if(S.provider==="gemini"){
+    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(S.key)}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:"application/json",temperature:.3}})});
+    if(!r.ok)throw new Error("HTTP "+r.status);const j=await r.json();txt=j.candidates[0].content.parts[0].text;
+  }else{
+    const r=await fetch("https://api.openai.com/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+S.key},body:JSON.stringify({model:"gpt-4o-mini",response_format:{type:"json_object"},temperature:.3,messages:[{role:"user",content:prompt}]})});
+    if(!r.ok)throw new Error("HTTP "+r.status);const j=await r.json();txt=j.choices[0].message.content;
+  }
+  const o=JSON.parse(txt.replace(/^```json|```$/g,""));
+  return{score:Math.max(0,Math.min(100,+o.score||0)),missing:o.missing||[],fbEn:o.feedback_en||"",fbVi:o.feedback_vi||"",npc:o.npc_reply||""}}
+
+/* ================= SPEECH RECOGNITION ================= */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+$("#sttInfo").textContent=SR?("✅ Nhận diện giọng nói khả dụng"+(/iPhone|iPad|iPod/.test(navigator.userAgent)?" — trên iPhone/iPad nhận diện của Safari có thể chưa ổn định, hãy dùng khung nhập text ⌨ nếu cần.":"")):"⚠️ Trình duyệt này không hỗ trợ Web Speech API — hãy dùng khung nhập text (⌨) hoặc mở bằng Chrome/Edge.";
+let rec=null,listening=false,micStream=null,analyser=null,waveRAF=0;
+let curPower=0,micSrc=null;
+async function startWave(){
+  const bars=[...document.querySelectorAll(".wave i")];
+  try{micStream=micStream||await navigator.mediaDevices.getUserMedia({audio:true});
+    const a=ac();if(micSrc)micSrc.disconnect();micSrc=a.createMediaStreamSource(micStream);analyser=a.createAnalyser();analyser.fftSize=64;analyser.smoothingTimeConstant=.5;micSrc.connect(analyser)}catch(e){analyser=null}
+  const data=new Uint8Array(32),td=new Uint8Array(64);
+  const loop=()=>{if(!listening){curPower=0;bars.forEach(b=>b.style.height="4px");return}
+    if(analyser){analyser.getByteFrequencyData(data);analyser.getByteTimeDomainData(td);let s=0;for(const v of td){const d=(v-128)/128;s+=d*d}curPower=Math.min(1,Math.sqrt(s/td.length)*5);bars.forEach((b,i)=>b.style.height=Math.max(4,data[i%32]/255*50)+"px")}
+    else{curPower=.35+Math.random()*.4;bars.forEach(b=>b.style.height=(6+Math.random()*40)+"px")}
+    waveRAF=requestAnimationFrame(loop)};loop()}
+function chipOf(k){return M.m.cm?M.m.cm[k]:k}
+function lightChip(k){const c=chipOf(k);const all=M.m.keys.map((_,i)=>i).filter(i=>chipOf(i)===c);if(!all.every(i=>M.fired[i]))return;const el=document.querySelector(`.chip[data-i="${c}"]`);if(el){el.classList.add("hit","burst");el.classList.remove("miss");setTimeout(()=>el.classList.remove("burst"),700)}}
+function resetChips(){document.querySelectorAll(".chip").forEach(c=>c.classList.remove("hit","miss","burst"))}
+G.powerFn=()=>curPower;
+/* avatar + gear */
+const AVATARS=[{n:"Alex",skin:"#f1c27d",hair:"#2b1b0e",suit:"#ff9f1c",style:0},{n:"Maya",skin:"#8d5524",hair:"#111111",suit:"#27e1ff",style:1},{n:"Kai",skin:"#ffdbac",hair:"#d9a441",suit:"#3dff9a",style:2},{n:"Lin",skin:"#c68642",hair:"#5a2d0c",suit:"#ff4d9e",style:3}];
+const GEAR=[{n:"Hi-Tech Diving Goggles",xp:100,u:1},{n:"Inventor's Tool Belt",xp:350,u:2},{n:"Camp Ranger Bandana",xp:650,u:3},{n:"Jet Backpack",xp:950,u:4},{n:"Storm Safety Helmet",xp:1300,u:5},{n:"Bio-Scanner Visor",xp:1650,u:6},{n:"Studio Headphones",xp:2000,u:7},{n:"Astronaut Helmet",xp:2400,u:8}];
+function applyAvatar(){const a=S.avatar||(S.avatar={p:0,off:[]});Object.assign(G.av,AVATARS[a.p]);G.gear=GEAR.map((g,i)=>S.xp>=g.xp&&!(a.off||[]).includes(i));G.boltParts=BOLT.map((p,i)=>i<(S.boltN||0)&&!(S.boltOff||[]).includes(i))}
+function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;$("#term").appendChild(d);setTimeout(()=>d.remove(),3500)}
+function gearToast(a,b){GEAR.forEach(g=>{if(a<g.xp&&b>=g.xp){setTimeout(()=>{SFX.unlock();toast("🎁 New gear unlocked: "+g.n+"!")},1500)}})}
+let avRAF=0;
+function renderAvatar(){
+  applyAvatar();const a=S.avatar;
+  $("#sAvatar").innerHTML=`<h2 style="color:var(--yel)">👤 EXPLORER AVATAR & LOCKER</h2><div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:10px">
+  <div><canvas id="avPv" width="240" height="320" style="border:3px solid var(--yel);border-radius:12px"></canvas>
+  <div style="display:flex;gap:8px;margin-top:8px">${AVATARS.map((v,i)=>`<canvas class="av ${i===a.p?"sel":""}" data-i="${i}" id="avs${i}" width="64" height="64"></canvas>`).join("")}</div></div>
+  <div style="flex:1;min-width:280px"><div class="mut" style="margin-bottom:6px">Kiếm XP để mở khóa trang bị — hiển thị trực tiếp trên nhân vật trong game. Bấm để bật/tắt.</div>
+  ${GEAR.map((g,i)=>{const un=S.xp>=g.xp,on=un&&!(a.off||[]).includes(i);return`<div class="gear ${un?"":"lock"}" data-g="${i}" style="cursor:${un?"pointer":"default"}"><span style="font-size:22px">${un?(on?"✅":"⬜"):"🔒"}</span><div><b>${g.n}</b><div class="mut">Unit ${g.u} · ${g.xp} XP</div></div></div>`}).join("")}
+  <div class="mut" style="margin:10px 0 4px">🤖 MY BOLT — new part every 2 missions (shown in Unit 2 and the Sandbox)</div>
+  ${BOLT.map((p,i)=>{const un=i<(S.boltN||0),on=un&&!(S.boltOff||[]).includes(i);return`<div class="bpart ${un?"":"lock"}" data-b="${i}" style="cursor:${un?"pointer":"default"}"><span>${un?(on?"✅":"⬜"):"🔒"}</span><b>${p.n}</b><span class="mut">${un?"":"after "+(i+1)*2+" missions"}</span></div>`}).join("")}
+  <button class="btn y" id="avOk" style="margin-top:10px">Done ▶ World Map</button></div></div>`;
+  document.querySelectorAll(".av").forEach(c=>c.onclick=()=>{S.avatar.p=+c.dataset.i;save();renderAvatar()});
+  document.querySelectorAll(".gear:not(.lock)").forEach(c=>c.onclick=()=>{const i=+c.dataset.g,o=S.avatar.off||(S.avatar.off=[]),x=o.indexOf(i);x>=0?o.splice(x,1):o.push(i);save();SFX.click();renderAvatar()});
+  document.querySelectorAll(".bpart:not(.lock)").forEach(c=>c.onclick=()=>{const i=+c.dataset.b,o=S.boltOff||(S.boltOff=[]),x=o.indexOf(i);x>=0?o.splice(x,1):o.push(i);save();SFX.click();renderAvatar()});
+  $("#avOk").onclick=()=>{save();show("sMap",renderMap)};
+  cancelAnimationFrame(avRAF);const pv=$("#avPv");let n=0;
+  const loop=()=>{if(!$("#sAvatar").classList.contains("on"))return;G.tick(.016);G.preview(pv,(n++%400)<80);AVATARS.forEach((v,i)=>{const c=$("#avs"+i);if(!c)return;const x=c.getContext("2d");x.clearRect(0,0,64,64);x.fillStyle="#0b1a33";x.fillRect(0,0,64,64);x.fillStyle=v.suit;x.fillRect(14,46,36,20);x.fillStyle=v.skin;x.beginPath();x.arc(32,34,13,0,7);x.fill();x.fillStyle=v.hair;x.beginPath();x.arc(32,32,14,Math.PI,0);x.fill()});avRAF=requestAnimationFrame(loop)};loop()}
+
+/* ================= MISSION RUNTIME ================= */
+let M=null; // current mission runtime
+function openMission(u,mi){
+  const U=UNITS[u-1],m=U.ms[mi];
+  M={fired:{},u,mi,U,m,tries:0,hints:0,assist:false,assistFails:0,busy:false,over:false,boss:mi===2,started:false,tLeft:0,tmr:0,said:""};
+  speechSynthesis&&speechSynthesis.cancel();
+  show("sMis");renderMission();
+  if(M.boss){$("#bGo").onclick=startBoss}else{SFX.radar();setTimeout(briefing,500)}}
+function renderMission(){
+  const {U,m,mi,boss}=M;
+  const chips=m.hud.map((k,i)=>`<span class="chip" data-i="${i}"><b>${i+1}</b>⚡ ${k}</span>`).join("");
+  $("#sMis").style.setProperty("--c1",U.c1);$("#sMis").style.setProperty("--c2",U.c2);
+  $("#sMis").innerHTML=`<div class="mgrid">
+  <div class="stage" id="stage"><div class="holo">📡 ${U.zone} · Unit ${U.id}</div>
+   <div class="cvw" id="cvw" style="position:relative"><canvas id="cv"></canvas>${boss?`<div id="gate"><div class="gt">⚠ BOSS ALERT</div><div class="gs">${BOSSES[U.id-1]} · ${m.time} seconds</div><button class="btn y" id="bGo" style="font-size:22px;padding:14px 34px">▶ BEGIN CRISIS</button></div>`:""}</div>
+   <div class="npc"><b>${U.npc.toUpperCase()}</b><span id="npcTxt">${boss?"⚠ Press BEGIN when you are ready…":"Connecting…"}</span></div></div>
+  <div class="side">
+   <div class="mtop"><span class="tag ${boss?"boss":""}">MISSION ${mi+1} · ${MN[mi].toUpperCase()}</span><span class="pill" id="tries">Tries 0/2</span><span class="sp"></span>
+     <button class="btn sm" id="bRe">🔊 Replay</button></div>
+   <div class="nxt" id="nxt"></div>
+   <div class="timer ${boss?"on":""}" id="timer"><b id="tbar"></b></div>
+   <div class="hud"><div class="t">${U.id===2?"🤖 BOLT COMMANDS":"⚡ POWER-UPS"} · say them in order</div>
+     ${mi===0?`<div class="mut">Say it like this:</div><div class="tmpl" id="tmpl">${m.tmpl.replace(/___/g,"<u>&nbsp;</u>")}</div><div class="chips" style="margin-top:6px">${chips}</div>`:`<div class="chips">${chips}</div>`}</div>
+   <div class="tr" id="tr"><i>Press the mic and speak English…</i></div>
+   <div class="fb" id="fb">🎤 Press the mic and say the whole sentence — mistakes are okay!</div>
+   <div class="txtbox" id="txtbox"><input id="txt" placeholder="Type your English sentence…" autocomplete="off"><button class="btn y" id="bSend">Send</button></div>
+   <div class="ctl">
+     <button class="mic" id="mic" title="Hold or click to speak">🎤</button>
+     <div class="wave">${"<i></i>".repeat(16)}</div>
+     <button class="btn sm" id="bHint">💡 Help</button>
+     <button class="btn sm" id="bKb">⌨</button>
+   </div>
+  </div></div>`;
+  $("#bRe").onclick=()=>say(m.brief,U.voice);
+  $("#bHint").onclick=hint;
+  $("#bKb").onclick=()=>{$("#txtbox").classList.toggle("on");$("#txt").focus()};
+  $("#bSend").onclick=()=>submit($("#txt").value);
+  $("#txt").onkeydown=e=>{if(e.key==="Enter")submit($("#txt").value)};
+  const mic=$("#mic");let t0=0;
+  mic.onpointerdown=e=>{e.preventDefault();ac();if(listening){stopMic();return}t0=Date.now();startMic()};
+  mic.onpointerup=()=>{if(listening&&Date.now()-t0>800)stopMic()};
+  applyAvatar();G.mount($("#cv"),U.id-1,mi);updateNext();updateStreak();if(!SR)$("#txtbox").classList.add("on");
+  if(boss&&!M.started)$("#mic").disabled=true;
+}
+let typTmr=0;
+function npcSay(t,speak=true,cb){const el=$("#npcTxt");clearInterval(typTmr);let i=0;el.textContent="";
+  typTmr=setInterval(()=>{if(!el.isConnected)return clearInterval(typTmr);i+=2;el.textContent=t.slice(0,i);if(i%4===0)SFX.key();if(i>=t.length){el.textContent=t;clearInterval(typTmr)}},26);
+  if(speak)say(t,M.U.voice,.92,cb);else cb&&cb()}
+function briefing(){npcSay(M.m.brief)}
+function startBoss(){
+  ac();M.started=true;const g=$("#gate");g.innerHTML='<div class="cd" id="cd">3</div>';let n=3;SFX.warn();
+  const iv=setInterval(()=>{if(!g.isConnected)return clearInterval(iv);n--;
+    if(n>0){$("#cd").textContent=n;SFX.tick()}
+    else{clearInterval(iv);g.remove();$("#mic").disabled=false;SFX.warn();G.boss({name:BOSSES[M.u-1],max:M.m.keys.length,total:M.m.time});npcSay(M.m.brief,true);runTimer(M.m.time)}},900)}
+function runTimer(sec){
+  clearInterval(M.tmr);M.tLeft=sec;const bar=$("#tbar");
+  const tick=()=>{if(M.over)return clearInterval(M.tmr);M.tLeft-=.25;G.bossTime(M.tLeft);G.danger=M.tLeft<10&&M.tLeft>0;bar.style.width=(M.tLeft/sec*100)+"%";
+    if(Math.abs(M.tLeft%1)<.01&&M.tLeft<=10)SFX.tick();
+    if(M.tLeft<=15&&Math.abs(M.tLeft%3)<.01)SFX.warn();
+    if(M.tLeft<=0){clearInterval(M.tmr);timeUp()}};
+  bar.style.width="100%";M.tmr=setInterval(tick,250)}
+function timeUp(){if(M.busy)return;if(listening)stopMic(true);SFX.fail();
+  M.tries++;afterFail({score:0,missing:M.m.keys.map(g=>g[0])},"⏱ Time's up! Hết giờ — thử lại nhé.",true)}
+function hint(){M.hints++;SFX.click();$("#fb").className="fb";
+  $("#fb").innerHTML=`💡 <b>Help:</b> “${M.m.model}”<br><span class="mut">${M.m.tip||M.U.gvi}</span>`;say(M.m.model,M.U.voice,.8)}
+function startMic(){
+  if(!SR){$("#fb").className="fb no";$("#fb").textContent="Trình duyệt không hỗ trợ giọng nói — hãy dùng khung nhập text ⌨.";$("#txtbox").classList.add("on");return}
+  if(M.busy||M.over)return;speechSynthesis.cancel();
+  rec=new SR();rec.lang="en-US";rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=3;
+  let finalT="",interim="";
+  rec.onstart=()=>{listening=true;M.fired={};resetChips();G.listen(true);$("#mic").classList.add("rec");$("#tr").classList.add("live");$("#tr").innerHTML="<i>Listening…</i>";SFX.mic();startWave()};
+  rec.onresult=e=>{interim="";for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)finalT+=r[0].transcript+" ";else interim+=r[0].transcript}
+    $("#tr").innerHTML=(finalT+interim).trim()+"<i> ▍</i>";
+    /* real-time word impact: fire energy bolt the moment a target keyword is heard */
+    const cur=clean(finalT+interim);
+    M.m.keys.forEach((g,k)=>{if(!M.fired[k]&&g.some(a=>hasPhrase(cur,a))){M.fired[k]=1;G.word(k);lightChip(k)}})};
+  rec.onerror=e=>{listening=false;G.listen(false);if(e.error==="not-allowed"||e.error==="service-not-allowed"){$("#fb").className="fb no";$("#fb").textContent="Micro bị chặn. Hãy cho phép micro cho trang này, hoặc dùng khung text ⌨.";$("#txtbox").classList.add("on")}
+    else if(e.error==="no-speech")$("#tr").innerHTML="<i>I didn't hear you. Try again!</i>"};
+  rec.onend=()=>{listening=false;G.listen(false);$("#mic").classList.remove("rec");$("#tr").classList.remove("live");
+    const said=(finalT||interim).trim();if(said&&!M.over&&!M.busy)submit(said)};
+  try{rec.start()}catch(e){}}
+function stopMic(silent){try{rec&&(silent?rec.abort():rec.stop())}catch(e){}listening=false;G.listen(false);$("#mic")&&$("#mic").classList.remove("rec")}
+
+async function submit(said){
+  said=(said||"").trim();if(!said)return;
+  if(M.sandbox)return sandboxSubmit(said);
+  if(M.busy||M.over)return;
+  if(M.boss&&!M.started)return;
+  M.busy=true;$("#tr").textContent=said;$("#txt").value="";
+  $("#fb").className="fb";$("#fb").textContent="🔎 Analysing…";
+  let res=scoreOffline(said,M.m);
+  if(S.mode==="ai"&&S.key){try{const r=await scoreLLM(said,M.m,M.U);
+      res.score=r.score;res.fbEn=r.fbEn;res.fbVi=r.fbVi;res.npc=r.npc;
+      res.missing=r.missing&&r.missing.length?r.missing:res.missing;
+      if(r.score>=65)res.hit=M.m.keys.map(()=>true);
+    }catch(e){res.note="(AI offline → chấm bằng thuật toán)"}}
+  const need=M.assist?45:65;
+  M.said=said;
+  document.querySelectorAll(".chip").forEach((c,i)=>{const h=!!res.hit[i];c.classList.toggle("hit",h);c.classList.toggle("miss",!h)});
+  if(M.u===2&&M.mi<2)await G.bolt(said,2); /* BOLT acts out exactly what was said — mistakes become funny moments */
+  if(res.score>=need)return pass(res);
+  M.tries++;SFX.fail();afterFail(res)}
+const WHY={start:"Start with the action word! · Bắt đầu bằng động từ nhé.",len:"Say the whole sentence! · Hãy nói cả câu nhé.",order:"Right words — now say them in order! · Đúng từ rồi, nói đúng thứ tự nhé."};
+function afterFail(res,custom,timeout){
+  G.lose();M.fired={};S.streak=0;updateStreak();
+  if(!(M.u===2&&M.mi<2))G.funny(FUNNY[Math.floor(Math.random()*FUNNY.length)]);
+  $("#stage").classList.remove("ok");$("#stage").classList.add("bad");setTimeout(()=>$("#stage")&&$("#stage").classList.remove("bad"),500);
+  $("#tries").textContent="Tries "+Math.min(M.tries,2)+"/2";
+  const miss=(res.missing||[]).slice(0,3),why=(res.why||[]).find(w=>WHY[w]);
+  let html=custom?custom:`😅 <b>${res.score}%</b> — `;
+  if(!custom){
+    if(res.fbVi||res.fbEn)html+=`${res.fbEn||""}<br>${res.fbVi||""}`;
+    else if(why)html+=WHY[why];
+    else if(miss.length)html+=`Còn thiếu / Missing: <b>${miss.map(x=>"“"+x+"”").join(", ")}</b>. Hãy nói thêm nhé!`;
+    else html+=`Gần đúng rồi! Hãy nói lại cả câu rõ hơn nhé.`;
+    if(res.note)html+=`<br><span class="mut">${res.note}</span>`}
+  M.busy=false;
+  if(M.assist){M.assistFails++;
+    if(M.assistFails>=2){html+=`<br>🤝 Auto-Assist: bạn đã cố gắng rất tốt — hệ thống giúp bạn vượt màn!`;$("#fb").className="fb no";$("#fb").innerHTML=html;return setTimeout(()=>pass({score:50,assisted:true,hit:M.m.keys.map(()=>true)}),1800)}}
+  if(M.tries>=2&&!M.assist){M.assist=true;clearInterval(M.tmr);G.boss(null);$("#timer").classList.remove("on");
+    html+=`<br>🛟 <b>Auto-Assist ON</b>: hãy nghe và đọc lặp lại theo mẫu (không giới hạn thời gian).`;
+    $("#tmpl")&&($("#tmpl").innerHTML=M.m.model);
+    $("#fb").className="fb no";$("#fb").innerHTML=html+`<br>“${M.m.model}”`;
+    npcSay("Let's try together. Repeat after me: "+M.m.model,true);return}
+  $("#fb").className="fb no";$("#fb").innerHTML=html;
+  if(!M.assist&&!timeout&&miss.length&&!why)say("Try again. Remember: "+miss.join(", "),M.U.voice,.9)}
+function pass(res){
+  M.over=true;clearInterval(M.tmr);stopMic(true);M.busy=true;
+  const idx=M.mi;let xp=BASE_XP[idx]*Math.max(.5,res.score/100)-10*M.hints-5*M.tries;
+  let bonus=0;if(M.boss&&M.tLeft>0){bonus=Math.round(M.tLeft*2);xp+=bonus}
+  if(res.assisted||M.assist)xp*=.5;
+  const perfect=!M.assist&&M.tries===0&&M.hints===0&&res.score>=90;
+  S.streak=perfect?(S.streak||0)+1:0;const combo=S.streak>=3;if(combo)xp*=2;
+  xp=Math.max(10,Math.round(xp));
+  const k=mkey(M.u,M.mi);const first=!S.done[k];
+  S.done[k]={xp:Math.max(xp,(S.done[k]||{}).xp||0),score:res.score};
+  if(first){const pv=S.xp;S.xp+=xp;gearToast(pv,S.xp)}S.spoken++;
+  const nd=Object.keys(S.done).length,earned=Math.min(BOLT.length,Math.floor(nd/2));
+  if(first&&earned>(S.boltN||0)){S.boltN=earned;setTimeout(()=>{SFX.unlock();toast("🤖 New BOLT part: "+BOLT[earned-1].n+"!")},2800)}
+  const open2=zoneOpen(M.u+1);save();refreshXP();updateStreak();updateNext();
+  const rest=M.m.keys.map((_,k)=>k).filter(k=>!M.fired[k]);
+  rest.forEach((k,i)=>setTimeout(()=>{M.fired[k]=1;G.word(k);lightChip(k)},i*320));
+  setTimeout(()=>{document.querySelectorAll(".chip").forEach(c=>{c.classList.add("hit");c.classList.remove("miss")});G.win()},rest.length*320+550);
+  SFX.success();
+  $("#fb").className="fb ok";
+  const reply=res.npc||PRAISE[Math.floor(Math.random()*PRAISE.length)];
+  $("#fb").innerHTML=`✅ <b>${res.score}%</b> · +${first?xp:0} XP${combo?" · 🔥 COMBO x2!":""}${bonus?" · ⚡ Speed +"+bonus:""}${S.streak>0&&!combo?" · 🔥 Streak "+S.streak+"/3":""}${(res.why||[]).includes("art")?'<br>😅 BOLT tripped! Add “the” next time.':""}${res.fbVi?"<br>"+res.fbVi:""}`;
+  npcSay(reply,true);
+  const ctl=document.querySelector(".ctl");
+  const nxt=M.mi<2?`<button class="btn y" id="bNext">Next Mission ▶</button>`:"";
+  ctl.innerHTML=`<button class="btn" id="bAgain">↺ Replay</button>${nxt}<button class="btn" id="bBack">🗺 World Map</button>`;
+  $("#bAgain").onclick=()=>openMission(M.u,M.mi);
+  $("#bBack").onclick=()=>show("sMap",renderMap);
+  if($("#bNext"))$("#bNext").onclick=()=>openMission(M.u,M.mi+1);
+  setTimeout(()=>{
+    if(M.mi===2&&zoneDone(M.u)===3){SFX.badge();showBadge(M.U)}
+    else if(!open2&&zoneOpen(M.u+1)){SFX.unlock();$("#fb").innerHTML+=`<br>🔓 <b>New zone unlocked: ${UNITS[M.u].zone}!</b>`}
+  },900)}
+/* ---- next-unlock bar, streak pill, BOLT sandbox ---- */
+function updateNext(){const el=$("#nxt");if(!el)return;const g=GEAR.find(x=>x.xp>S.xp),nd=Object.keys(S.done).length,earned=Math.min(BOLT.length,Math.floor(nd/2));let h="";
+  if(g){const pr=(GEAR[GEAR.indexOf(g)-1]||{xp:0}).xp,pct=Math.max(2,Math.round((S.xp-pr)/(g.xp-pr)*100));h+=`<div>🎁 Next gear: <b>${g.n}</b> — ${S.xp}/${g.xp} XP</div><div class="nbar"><b style="width:${pct}%"></b></div>`}else h+=`<div>🎁 All gear unlocked!</div>`;
+  if(earned<BOLT.length){const left=(earned+1)*2-nd;h+=`<div>🤖 Next BOLT part in <b>${left}</b> mission${left>1?"s":""}</div>`}el.innerHTML=h}
+function updateStreak(){const p=$("#stPill");if(!p)return;const n=S.streak||0;p.style.display=n>0?"":"none";p.textContent="🔥 Streak "+n+(n>=3?" · x2 XP!":"/3")}
+const SANDEX=["BOLT, dance on the table!","Lift the wheel and put it on your head!","Spin around and wave!","BOLT, jump and sing!"];
+function openSandbox(){
+  const U=UNITS[1];
+  M={sandbox:true,fired:{},u:2,mi:3,U,m:{keys:[],hud:[],model:"",brief:""},tries:0,hints:0,assist:false,busy:false,over:false,boss:false,started:true,tLeft:0,tmr:0,n:0};
+  speechSynthesis&&speechSynthesis.cancel();show("sMis");
+  $("#sMis").style.setProperty("--c1",U.c1);$("#sMis").style.setProperty("--c2",U.c2);
+  $("#sMis").innerHTML=`<div class="mgrid"><div class="stage" id="stage"><div class="holo">🤖 BOLT SANDBOX · free play</div><div class="cvw"><canvas id="cv"></canvas></div>
+   <div class="npc"><b>ROBOT BOLT</b><span id="npcTxt">Give me any command! Try: “BOLT, dance on the table!”</span></div></div>
+   <div class="side"><div class="mtop"><span class="tag">FREE PLAY</span><span class="sp"></span></div>
+   <div class="hud"><div class="t">💬 TRY SAYING…</div><div class="chips">${SANDEX.map(x=>`<span class="chip ex" style="cursor:pointer">${x}</span>`).join("")}</div></div>
+   <div class="tr" id="tr"><i>Press the mic and give BOLT a command…</i></div>
+   <div class="fb" id="fb">Say any command with 3+ words. BOLT does exactly what you say! 🤖</div>
+   <div class="txtbox on" id="txtbox"><input id="txt" placeholder="Type a command for BOLT…" autocomplete="off"><button class="btn y" id="bSend">Send</button></div>
+   <div class="ctl"><button class="mic" id="mic">🎤</button><div class="wave">${"<i></i>".repeat(16)}</div><button class="btn" id="bBack2">🗺 Map</button></div></div></div>`;
+  document.querySelectorAll(".chip.ex").forEach(c=>c.onclick=()=>sandboxSubmit(c.textContent));
+  $("#bSend").onclick=()=>submit($("#txt").value);$("#txt").onkeydown=e=>{if(e.key==="Enter")submit($("#txt").value)};
+  $("#bBack2").onclick=()=>show("sMap",renderMap);
+  const mic=$("#mic");let t0=0;mic.onpointerdown=e=>{e.preventDefault();ac();if(listening){stopMic();return}t0=Date.now();startMic()};mic.onpointerup=()=>{if(listening&&Date.now()-t0>800)stopMic()};
+  applyAvatar();G.mount($("#cv"),1,3)}
+async function sandboxSubmit(said){
+  if(M.busy)return;M.busy=true;$("#tr").textContent=said;$("#txt").value="";$("#fb").className="fb";$("#fb").textContent="🤖 BOLT is thinking…";
+  const r=await G.bolt(said,3);M.busy=false;
+  if(r.ok){M.n++;S.spoken++;let xp=0;if(M.n<=20){xp=5;const pv=S.xp;S.xp+=xp;gearToast(pv,S.xp)}save();refreshXP();SFX.success();$("#fb").className="fb ok";$("#fb").innerHTML=`✅ BOLT understood you! ${xp?"+"+xp+" XP · ":""}Try another command!`}
+  else{$("#fb").className="fb no";$("#fb").innerHTML=`😂 BOLT got confused! Try a full command, like “BOLT, dance on the table!” · Hãy nói cả câu lệnh nhé.`}}
+function confetti(){const c=document.createElement("div");c.className="conf";const em=["⭐","✨","🎉","🌟","💎"];
+  for(let i=0;i<26;i++){const e=document.createElement("i");e.textContent=em[i%5];e.style.left=Math.random()*100+"%";e.style.animationDelay=Math.random()*.5+"s";c.appendChild(e)}
+  $("#term").appendChild(c);setTimeout(()=>c.remove(),3000)}
+function showBadge(U){$("#modal").innerHTML=`<div class="card" style="text-align:center"><div style="font-size:90px">${U.badge}</div><h2>BADGE UNLOCKED</h2><div style="color:var(--yel);font-size:22px;font-weight:800">${U.bname}</div><div class="mut">${U.zone} — Unit ${U.id}: ${U.name}</div><button class="btn y" id="mOk">Awesome!</button></div>`;
+  $("#modal").classList.add("on");$("#mOk").onclick=()=>$("#modal").classList.remove("on");confetti();say("Badge unlocked! "+U.bname,1.1)}
+
+/* ================= SCREENS ================= */
+function show(id,fn){document.querySelectorAll(".scr").forEach(s=>s.classList.toggle("on",s.id===id));$("#term").dataset.scr=id;
+  if(id!=="sMis"){G.unmount();stopMic(true);speechSynthesis&&speechSynthesis.cancel();M&&clearInterval(M.tmr);if(M)M.over=true}
+  fn&&fn()}
+function renderMap(){
+  $("#sMap").innerHTML=`<h2 style="color:var(--yel)">🗺 WORLD MAP</h2><div class="hint2">Hoàn thành ít nhất 2/3 nhiệm vụ của một vùng để mở vùng tiếp theo. Mission 3 hoàn thành → nhận huy hiệu. <button class="btn y sm" id="bSand">🤖 BOLT Sandbox</button></div>
+  <div class="mapgrid">${UNITS.map(U=>{const op=zoneOpen(U.id),d=zoneDone(U.id);
+   return`<div class="zone ${op?"":"lock"}" style="--c1:${U.c1};--c2:${U.c2}">
+    ${isDone(U.id,2)?`<span class="badge">${U.badge}</span>`:""}
+    <div class="ic">${op?U.ic:"🔒"}</div><h3>Unit ${U.id}: ${U.name}</h3><small>${U.zone}</small><small style="color:#ffe36b">${U.gram}</small>
+    <div class="mdots">${[0,1,2].map(m=>{const cls=isDone(U.id,m)?"done":misOpen(U.id,m)?"open":"off";return`<button class="mdot ${cls}" data-u="${U.id}" data-m="${m}" ${cls==="off"?"disabled":""}>${isDone(U.id,m)?"✔":"M"+(m+1)}</button>`}).join("")}</div></div>`}).join("")}</div>`;
+  document.querySelectorAll(".mdot:not(.off)").forEach(b=>b.onclick=()=>{ac();SFX.click();openMission(+b.dataset.u,+b.dataset.m)});$("#bSand").onclick=()=>{ac();SFX.click();openSandbox()}}
+function renderTrophy(){
+  const total=UNITS.filter(U=>isDone(U.id,2)).length;
+  $("#sTrophy").innerHTML=`<h2 style="color:var(--yel)">🏆 BADGE TROPHY ROOM</h2>
+  <div class="stat"><div><b>${S.spoken}</b>câu tiếng Anh đã nói thành công</div><div><b>${S.xp}</b>tổng XP</div><div><b>${total}/8</b>huy hiệu</div><div><b>${Object.keys(S.done).length}/24</b>nhiệm vụ</div></div>
+  <div class="badges">${UNITS.map(U=>{const g=isDone(U.id,2);return`<div class="bd ${g?"":"no"}"><div class="e">${U.badge}</div><b>${U.bname}</b><small>Unit ${U.id} · ${U.zone}</small><small>${zoneDone(U.id)}/3 missions</small></div>`}).join("")}</div>
+  <button class="btn" id="bReset">Reset progress</button>`;
+  $("#bReset").onclick=()=>{if(confirm("Xoá toàn bộ tiến trình?")){S.done={};S.xp=0;S.spoken=0;save();refreshXP();renderTrophy()}}}
+function openSettings(){
+  $("#modal").innerHTML=`<div class="card"><h3 style="color:var(--yel)">⚙ Settings</h3>
+  <label>Chế độ chấm điểm<select id="sMode"><option value="offline">Offline / No-Key (thuật toán từ khoá)</option><option value="ai">AI (LLM — hiểu ngữ nghĩa)</option></select></label>
+  <label>AI provider<select id="sProv"><option value="gemini">Gemini Flash</option><option value="openai">OpenAI GPT-4o-mini</option></select></label>
+  <label>API key<input id="sKey" type="password" placeholder="Dán API key..." autocomplete="off"></label>
+  <div class="mut">Key chỉ lưu trong trình duyệt (localStorage) và gửi trực tiếp tới nhà cung cấp. Nếu lỗi mạng/key, game tự chuyển về chế độ Offline.</div>
+  <label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="sSnd"> Hiệu ứng âm thanh (SFX)</label>
+  <label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="sTTS"> Giọng đọc NPC (TTS)</label>
+  <button class="btn y" id="sOk">Save</button></div>`;
+  $("#sMode").value=S.mode;$("#sProv").value=S.provider;$("#sKey").value=S.key;$("#sSnd").checked=S.sound;$("#sTTS").checked=S.voiceTTS;
+  $("#modal").classList.add("on");
+  $("#sOk").onclick=()=>{S.mode=$("#sMode").value;S.provider=$("#sProv").value;S.key=$("#sKey").value.trim();S.sound=$("#sSnd").checked;S.voiceTTS=$("#sTTS").checked;save();$("#modal").classList.remove("on")}}
+
+$("#bStart").onclick=()=>{ac();SFX.unlock();if(!S.avatar){S.avatar={p:0,off:[]};show("sAvatar",renderAvatar)}else{show("sMap",renderMap);setTimeout(()=>say("Welcome back, Explorer. Choose your mission.",1.1),200)}};
+$("#bAv").onclick=()=>{ac();SFX.click();show("sAvatar",renderAvatar)};
+$("#bMap").onclick=()=>{ac();SFX.click();show("sMap",renderMap)};
+$("#bTrophy").onclick=()=>{ac();SFX.click();show("sTrophy",renderTrophy)};
+$("#bFull").onclick=()=>{const d=document,e=d.documentElement;if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d);else(e.requestFullscreen||e.webkitRequestFullscreen).call(e)};
+if(!document.documentElement.requestFullscreen&&!document.documentElement.webkitRequestFullscreen)$("#bFull").style.display="none";
+$("#rotHint").onclick=e=>e.currentTarget.classList.add("off");
+$("#bSet").onclick=()=>{ac();SFX.click();openSettings()};
+$("#modal").onclick=e=>{if(e.target.id==="modal")$("#modal").classList.remove("on")};
+document.addEventListener("keydown",e=>{if(e.code==="Space"&&M&&$("#sMis").classList.contains("on")&&document.activeElement.tagName!=="INPUT"&&!e.repeat){e.preventDefault();listening?stopMic():startMic()}});
+refreshXP();
+window.__test={scoreOffline,UNITS};
+</script>
+</body>
+</html>
